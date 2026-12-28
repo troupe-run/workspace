@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "extraKnownMarketplaces": {
+    "troupe-run": {
+      "source": {
+        "source": "github",
+        "repo": "troupe-run/claude-plugins"
+      },
+      "autoUpdate": true
+    }
+  },
+  "enabledPlugins": {
+    "superpowers@claude-plugins-official": true,
+    "remember@claude-plugins-official": true,
+    "troupe-coordination@troupe-run": true,
+    "troupe-decisions@troupe-run": true,
+    "troupe-rules@troupe-run": true
+  }
+}

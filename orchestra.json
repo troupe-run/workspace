@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "workspace": "~/Projects/troupe",
+  "github": {
+    "org": "troupe-run",
+    "repos": [
+      "troupe",
+      "infrastructure",
+      "website",
+      "claude-plugins",
+      ".github"
+    ],
+    "default_repo": "troupe"
+  },
+  "board": {
+    "owner": "troupe-run",
+    "number": 1,
+    "status_field": "Status",
+    "statuses": {
+      "todo": "Todo",
+      "in_progress": "In Progress",
+      "done": "Done"
+    },
+    "ignore_prs": {
+      "head_prefixes": [
+        "release-please--"
+      ],
+      "authors": [
+        "github-actions",
+        "release-please"
+      ],
+      "bots": true
+    }
+  },
+  "milestone": {
+    "title": "0.8.0",
+    "done_within_hours": 24
+  },
+  "workers": {
+    "claude_config_dir": "~/.claude",
+    "skill": "/worker"
+  },
+  "worktrees": {
+    "base": "main"
+  },
+  "conventions": {
+    "signoff": true,
+    "merge_method": "rebase",
+    "merge_queue": true,
+    "auto_merge": true
+  },
+  "progress": {
+    "source": "openspec",
+    "dir": "openspec/changes"
+  },
+  "machine": {
+    "load": {
+      "warn": 4,
+      "limit": 4
+    },
+    "strays": [
+      "python.*(fake_claude\\.py|while True: pass)"
+    ]
+  },
+  "plan_file": "NEXT.md"
+}

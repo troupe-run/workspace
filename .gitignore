@@ -1,0 +1,18 @@
+# The workspace skeleton: ignore everything at the top level, then track only the files that set the
+# workspace up. The repository clones (troupe/, infrastructure/, website/, claude-plugins/, .github/) and
+# everything else here stay on disk, untracked.
+/*
+!/.gitignore
+!/.envrc
+!/LICENSE
+!/.claude/
+/.claude/*
+!/.claude/settings.json
+!/README.md
+!/CLAUDE.md
+!/orchestra.json
+!/docs/
+!/scripts/
+
+# Machine-local files inside the tracked folders.
+.DS_Store
