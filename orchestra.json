@@ -10,6 +10,9 @@
       "claude-plugins",
       ".github"
     ],
+    "folders": {
+      ".github": "dot-github"
+    },
     "default_repo": "troupe"
   },
   "board": {

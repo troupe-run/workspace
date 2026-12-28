@@ -6,7 +6,8 @@
 #   scripts/setup.sh --check   report what's missing, change nothing
 #
 # Steps:
-#   1. Clone each repository in orchestra.json's github.repos into the workspace, if it isn't there.
+#   1. Clone each repository in orchestra.json's github.repos into the workspace, if it isn't there. Its folder
+#      is github.folders' entry for it, or the repository's own name.
 #   2. Make the troupe-run plugins available, but switched on only where a folder's own settings switch them
 #      on: installed at user scope, then disabled at user scope. Each troupe-run repository's
 #      .claude/settings.json (and this workspace's) enables them, and project settings take precedence over
@@ -40,10 +41,35 @@ done
 
 org="$(jq -er '.github.org' "$config")"
 
+# Each repository and the folder it's cloned into, tab-separated. A malformed github.folders is an error, never
+# skipped, so a typo can't put a clone somewhere unexpected.
+clones="$(jq -er '
+  .github as $g
+  | (if $g | has("folders") then $g.folders else {} end) as $folders
+  | if ($folders | type) != "object" then error("github.folders must be an object of repository: folder") else . end
+  | ($folders | keys - $g.repos) as $unknown
+  | if $unknown != [] then error("github.folders names \($unknown | join(", ")), not in github.repos") else . end
+  | [$g.repos[] as $r | {repo: $r, folder: (if $folders | has($r) then $folders[$r] else $r end)}]
+  | map(if (.folder | type) == "string" and (.folder | test("^[A-Za-z0-9_-][A-Za-z0-9._-]*$")) then .
+        else error("\(.repo) has the folder \(.folder | tojson); in github.folders, give it a single name that starts with no dot") end)
+  | if (map(.folder | ascii_downcase) | unique | length) != length
+    then error("two repositories share a folder; give each its own in github.folders") else . end
+  | .[] | "\(.repo)\t\(.folder)"
+' "$config")" || { echo "setup: fix github.repos or github.folders in $config" >&2; exit 1; }
+
 # 1. Clones.
-while IFS= read -r repo; do
-  dir="$workspace/$repo"
+while IFS=$'\t' read -r repo folder; do
+  dir="$workspace/$folder"
   url="git@github.com:$org/$repo.git"
+  # A clone in a folder this repository could track would mix the two repositories' files.
+  if ! git -C "$workspace" check-ignore -q "$folder/"; then
+    echo "setup: $folder/ (for $repo) isn't ignored by $workspace/.gitignore; choose another in github.folders" >&2
+    exit 1
+  fi
+  if [ "$folder" != "$repo" ] && [ -e "$workspace/$repo/.git" ]; then
+    echo "setup: $repo is still cloned at $workspace/$repo; move it: mv '$workspace/$repo' '$dir'" >&2
+    exit 1
+  fi
   if [ -d "$dir/.git" ]; then
     remote="$(git -C "$dir" remote get-url origin 2>/dev/null || true)"
     case "$remote" in
@@ -54,7 +80,7 @@ while IFS= read -r repo; do
       echo "setup: $dir exists but its origin is '$remote', not $url; fix it by hand" >&2
       exit 1
     fi
-    note "ok: $repo cloned ($(git -C "$dir" branch --show-current || echo detached))"
+    note "ok: $repo cloned at $folder/ ($(git -C "$dir" branch --show-current || echo detached))"
   elif [ -e "$dir" ]; then
     echo "setup: $dir exists but isn't a git clone; move it aside and run again" >&2
     exit 1
@@ -64,7 +90,7 @@ while IFS= read -r repo; do
     note "cloning $url"
     git clone --quiet "$url" "$dir"
   fi
-done < <(jq -er '.github.repos[]' "$config")
+done <<<"$clones"
 
 # 2. Plugins.
 if claude plugin marketplace list --json | jq -e --arg m "$marketplace" 'any(.[]; .name == $m)' >/dev/null; then

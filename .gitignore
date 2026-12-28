@@ -1,6 +1,6 @@
 # The workspace skeleton: ignore everything at the top level, then track only the files that set the
-# workspace up. The repository clones (troupe/, infrastructure/, website/, claude-plugins/, .github/) and
-# everything else here stay on disk, untracked.
+# workspace up. The repository clones (troupe/, infrastructure/, website/, claude-plugins/, and
+# troupe-run/.github as dot-github/) and everything else here stay on disk, untracked.
 /*
 !/.gitignore
 !/.envrc
