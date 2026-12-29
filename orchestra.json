@@ -58,8 +58,8 @@
   },
   "machine": {
     "load": {
-      "warn": 4,
-      "limit": 4
+      "warn": 40,
+      "limit": 40
     },
     "strays": [
       "python.*(fake_claude\\.py|while True: pass)"
